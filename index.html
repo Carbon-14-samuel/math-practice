@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>小学数学口算训练</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 50%, #90CAF9 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+        }
+
+        .game-container {
+            max-width: 480px;
+            width: 100%;
+        }
+
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 12px 15px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-row1 {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .level-badge {
+            background: linear-gradient(135deg, #2196F3, #1976D2);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .grade-badge {
+            background: linear-gradient(135deg, #FF9800, #F57C00);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .score-display {
+            font-size: 14px;
+            color: #555;
+        }
+
+        .score-value {
+            color: #2196F3;
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        .lives-display {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 18px;
+        }
+
+        .heart {
+            color: #EF5350;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .heart.lost {
+            opacity: 0.3;
+            filter: grayscale(100%);
+        }
+
+        .header-row2 {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            background: linear-gradient(135deg, #42A5F5, #1E88E5);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(66, 165, 245, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #66BB6A, #43A047);
+            box-shadow: 0 2px 6px rgba(76, 175, 80, 0.3);
+        }
+
+        .mode-btn:active {
+            transform: scale(0.95);
+        }
+
+        .downgrade-btn {
+            background: linear-gradient(135deg, #FF7043, #F4511E);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(255, 112, 67, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .downgrade-btn:active {
+            transform: scale(0.95);
+        }
+
+        .question-display {
+            background: white;
+            border-radius: 20px;
+            padding: 30px 20px;
+            margin-bottom: 15px;
+            text-align: center;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1);
+            animation: questionPop 0.3s ease;
+        }
+
+        @keyframes questionPop {
+            from {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .question {
+            font-size: clamp(28px, 8vw, 48px);
+            font-weight: bold;
+            color: #1565C0;
+            margin-bottom: 10px;
+        }
+
+        .question-info {
+            font-size: 14px;
+            color: #999;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .option-btn {
+            background: white;
+            border: none;
+            padding: 20px;
+            border-radius: 15px;
+            font-size: clamp(18px, 6vw, 28px);
+            font-weight: bold;
+            color: #1565C0;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+            transition: all 0.15s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-btn:active {
+            transform: scale(0.95);
+        }
+
+        .option-btn.correct {
+            background: linear-gradient(135deg, #66BB6A, #43A047);
+            color: white;
+            animation: correctPop 0.4s ease;
+        }
+
+        @keyframes correctPop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .option-btn.wrong {
+            background: linear-gradient(135deg, #EF5350, #E53935);
+            color: white;
+            animation: shake 0.4s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        .progress-bar {
+            background: white;
+            border-radius: 10px;
+            height: 30px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #66BB6A, #43A047);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            transition: width 0.3s ease;
+        }
+
+        .combo-display {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 36px;
+            font-weight: bold;
+            color: #FF9800;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            animation: comboPopup 0.6s ease forwards;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        @keyframes comboPopup {
+            0% {
+                transform: translate(-50%, -50%) scale(0);
+                opacity: 0;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.3);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 0;
+            }
+        }
+
+        .level-up-text {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #FF9800, #F57C00);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 20px;
+            font-size: 32px;
+            font-weight: bold;
+            box-shadow: 0 4px 20px rgba(255, 152, 0, 0.5);
+            animation: levelUpPopup 0.5s ease forwards;
+            display: none;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        @keyframes levelUpPopup {
+            0% {
+                transform: translate(-50%, -50%) scale(0);
+                opacity: 0;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.2);
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .stats-bar {
+            background: white;
+            border-radius: 12px;
+            padding: 12px;
+            margin-top: 15px;
+            display: flex;
+            justify-content: space-around;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            font-size: 13px;
+            color: #666;
+        }
+
+        .stat-item strong {
+            color: #2196F3;
+            font-size: 18px;
+        }
+
+        /* 年级选择器 */
+        .grade-select {
+            background: linear-gradient(135deg, #26C6DA, #00ACC1);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(38, 198, 218, 0.3);
+        }
+
+        .grade-select option {
+            background: white;
+            color: #333;
+        }
+
+        /* 错题本按钮 */
+        .btn-wrongbook {
+            background: linear-gradient(135deg, #AB47BC, #8E24AA);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(171, 71, 188, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .btn-wrongbook:active {
+            transform: scale(0.95);
+        }
+
+        /* 升级按钮 */
+        .upgrade-btn {
+            background: linear-gradient(135deg, #66BB6A, #43A047);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(102, 187, 106, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .upgrade-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* 弹窗样式 */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            max-width: 90%;
+            max-height: 85%;
+            overflow-y: auto;
+            animation: modalPop 0.3s ease;
+        }
+
+        @keyframes modalPop {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal h2 {
+            font-size: 22px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .modal .close-btn {
+            background: linear-gradient(135deg, #66BB6A, #43A047);
+            color: white;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            box-shadow: 0 4px 12px rgba(102, 187, 106, 0.4);
+        }
+
+        /* 错题记录样式 */
+        .wrong-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 14px;
+        }
+
+        .wrong-item:last-child {
+            border-bottom: none;
+        }
+
+        .wrong-item .question {
+            font-weight: bold;
+            color: #1565C0;
+            font-size: 16px;
+        }
+
+        .wrong-item .count {
+            background: #EF5350;
+            color: white;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+        }
+
+        .wrong-section {
+            margin-bottom: 15px;
+        }
+
+        .wrong-section-title {
+            font-weight: bold;
+            color: #FF9800;
+            font-size: 15px;
+            margin-bottom: 8px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #FF9800;
+        }
+
+        .empty-note {
+            text-align: center;
+            color: #999;
+            padding: 30px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <div class="header-row1">
+                <select class="grade-select" id="gradeSelect" onchange="changeGrade(this.value)">
+                    <option value="0">一年级</option>
+                    <option value="1">二年级</option>
+                    <option value="2">三年级</option>
+                </select>
+                <div class="level-badge">LV <span id="level">1</span></div>
+                <div class="grade-badge" id="gradeBadge">一年级</div>
+                <div class="lives-display">
+                    <span class="heart">❤</span>
+                    <span class="heart">❤</span>
+                    <span class="heart">❤</span>
+                </div>
+                <div class="score-display">分数: <span class="score-value" id="score">0</span></div>
+            </div>
+            <div class="header-row2">
+                <button class="mode-btn active" onclick="setMode('add')">加法</button>
+                <button class="mode-btn" onclick="setMode('subtract')">减法</button>
+                <button class="mode-btn" onclick="setMode('multiply')">乘法</button>
+                <button class="mode-btn" onclick="setMode('divide')">除法</button>
+            </div>
+            <div class="header-row2">
+                <button class="btn-wrongbook" onclick="showWrongBook()">📖 错题本</button>
+                <button class="upgrade-btn" onclick="upgradeLevel()">↑ 升级</button>
+                <button class="downgrade-btn" onclick="downgradeLevel()">↓ 降级</button>
+            </div>
+        </div>
+
+        <div class="question-display">
+            <div class="question" id="question">5 + 3 = ?</div>
+            <div class="question-info">第 <span id="questionNum">1</span> / 20 题</div>
+        </div>
+
+        <div class="options-container" id="options">
+            <button class="option-btn" onclick="selectOption(8)">8</button>
+            <button class="option-btn" onclick="selectOption(6)">6</button>
+            <button class="option-btn" onclick="selectOption(9)">9</button>
+            <button class="option-btn" onclick="selectOption(7)">7</button>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress" style="width: 5%">1 / 20</div>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-item">正确: <strong id="correct">0</strong></div>
+            <div class="stat-item">错误: <strong id="wrong">0</strong></div>
+            <div class="stat-item">连击: <strong id="combo">0</strong></div>
+        </div>
+    </div>
+
+    <div class="combo-display" id="comboDisplay">连击 x3！</div>
+    <div class="level-up-text" id="levelUpText">升级！</div>
+
+    <!-- 错题本弹窗 -->
+    <div class="modal-overlay" id="wrongBookModal">
+        <div class="modal">
+            <h2>📖 错题本</h2>
+            <div id="wrongBookContent"></div>
+            <button class="close-btn" onclick="closeModal('wrongBookModal')">关闭</button>
+        </div>
+    </div>
+
+    <script>
+        // 游戏状态
+        let score = 0;
+        let level = 1;
+        let lives = 3;
+        let currentMode = 'add';
+        let currentQuestion = {};
+        let questionNum = 0;
+        let questionsPerLevel = 10;
+        let correctInRow = 0;  // 连续正确题数（用于年级升级）
+        let correct = 0;
+        let wrong = 0;
+        let combo = 0;
+        let maxCombo = 0;
+        let currentGrade = 0;  // 当前手动选择的年级
+
+        // 错题记录 { "一年级加法_5+3": { a: 5, b: 3, answer: 8, mode: "add", grade: 0, count: 1 } }
+        let wrongBook = {};
+
+        // 年级配置（简化版：只保留1-3年级）
+        const gradeNames = ['一年级', '二年级', '三年级'];
+
+        // 年级难度配置（简化版：只保留1-3年级，乘除统一用口诀表1-9）
+        const gradeConfig = [
+            { // 一年级（索引0）- 20以内加减法
+                add: {min: 1, max: 20},
+                subtract: {min: 1, max: 20},
+                multiply: {min: 1, max: 9},
+                divide: {min: 1, max: 9}
+            },
+            { // 二年级（索引1）- 100以内加减法
+                add: {min: 1, max: 100},
+                subtract: {min: 1, max: 100},
+                multiply: {min: 1, max: 9},
+                divide: {min: 1, max: 9}
+            },
+            { // 三年级（索引2）- 1000以内加减法
+                add: {min: 1, max: 1000},
+                subtract: {min: 1, max: 1000},
+                multiply: {min: 1, max: 9},
+                divide: {min: 1, max: 9}
+            }
+        ];
+
+        // 获取当前年级（简化版：最多到三年级，即索引2）
+        function getGrade() {
+            return Math.min(Math.floor((level - 1) / 10), 2);
+        }
+
+        // 设置模式
+        function setMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            generateQuestion();
+        }
+
+        // 生成题目
+        function generateQuestion() {
+            const grade = getGrade();
+            console.log('当前等级:', level, '当前年级索引:', grade);
+
+            // 确保年级索引在有效范围内（0-2，共3个年级）
+            const safeGrade = Math.max(0, Math.min(grade, 2));
+            const config = gradeConfig[safeGrade][currentMode];
+
+            console.log('使用的配置:', config);
+
+            let a, b, answer;
+
+            switch(currentMode) {
+                case 'add':
+                    // 加法：确保结果不超过max
+                    a = random(config.min, Math.floor(config.max / 2));
+                    b = random(config.min, config.max - a);
+                    answer = a + b;
+                    break;
+                case 'subtract':
+                    // 减法：确保结果为正数
+                    a = random(config.min + 1, config.max);
+                    b = random(config.min, a);
+                    answer = a - b;
+                    break;
+                case 'multiply':
+                    // 乘法：都在乘法口诀表内（1-9）
+                    a = random(1, Math.min(9, config.max));
+                    b = random(1, Math.min(9, config.max));
+                    answer = a * b;
+                    break;
+                case 'divide':
+                    // 除法：确保整除，都在乘法口诀表内
+                    // 先选两个1-9的数相乘，然后用乘积除以其中一个
+                    const factor1 = random(1, Math.min(9, config.max));
+                    const factor2 = random(1, Math.min(9, config.max));
+                    a = factor1 * factor2;  // 被除数（乘积）
+                    b = factor1;            // 除数
+                    answer = factor2;       // 商
+                    break;
+            }
+
+            currentQuestion = {
+                a: a,
+                b: b,
+                answer: answer,
+                mode: currentMode
+            };
+
+            console.log('新题目:', currentQuestion); // 调试用
+
+            displayQuestion();
+            generateOptions(answer);
+        }
+
+        // 随机数
+        function random(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        // 显示题目
+        function displayQuestion() {
+            const questionEl = document.getElementById('question');
+            let operator = '';
+
+            switch(currentMode) {
+                case 'add': operator = '+'; break;
+                case 'subtract': operator = '-'; break;
+                case 'multiply': operator = '×'; break;
+                case 'divide': operator = '÷'; break;
+            }
+
+            questionEl.textContent = `${currentQuestion.a} ${operator} ${currentQuestion.b} = ?`;
+            document.getElementById('questionNum').textContent = questionNum + 1;
+        }
+
+        // 生成选项
+        function generateOptions(correctAnswer) {
+            console.log('生成选项，正确答案:', correctAnswer);
+            const options = [correctAnswer];
+
+            while (options.length < 4) {
+                let wrong = correctAnswer + random(-5, 5);
+                if (wrong > 0 && wrong !== correctAnswer && !options.includes(wrong)) {
+                    options.push(wrong);
+                }
+            }
+
+            // 打乱顺序
+            for (let i = options.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [options[i], options[j]] = [options[j], options[i]];
+            }
+
+            console.log('生成的选项:', options);
+
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = opt;
+                btn.onclick = () => selectOption(opt);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // 选择选项
+        function selectOption(selected) {
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(btn => btn.disabled = true);
+
+            // 确保转换为数字进行比较
+            const selectedNum = parseInt(selected);
+            const correctNum = parseInt(currentQuestion.answer);
+
+            console.log('--- 判断答案 ---');
+            console.log('用户选择:', selectedNum, '类型:', typeof selectedNum);
+            console.log('正确答案:', correctNum, '类型:', typeof correctNum);
+            console.log('currentQuestion:', currentQuestion);
+
+            if (selectedNum === correctNum) {
+                console.log('判断为: 正确 ✓');
+                // 正确
+                const btn = Array.from(buttons).find(b => parseInt(b.textContent) === selectedNum);
+                if (btn) btn.classList.add('correct');
+
+                playSound('correct'); // 播放正确音效
+
+                correct++;
+                combo++;
+                maxCombo = Math.max(maxCombo, combo);
+                correctInRow++;  // 增加连续正确计数
+
+                const comboMultiplier = combo >= 8 ? 2 : combo >= 4 ? 1.5 : 1;
+                const points = Math.floor(10 * comboMultiplier);
+                score += points;
+
+                if (combo >= 3) {
+                    showCombo(combo);
+                }
+
+                setTimeout(() => {
+                    nextQuestion();
+                }, 500);
+            } else {
+                console.log('判断为: 错误 ✗');
+                // 错误
+                const wrongBtn = Array.from(buttons).find(b => parseInt(b.textContent) === selectedNum);
+                const correctBtn = Array.from(buttons).find(b => parseInt(b.textContent) === correctNum);
+
+                if (wrongBtn) wrongBtn.classList.add('wrong');
+                setTimeout(() => {
+                    if (correctBtn) correctBtn.classList.add('correct');
+                }, 300);
+
+                playSound('wrong'); // 播放错误音效
+
+                wrong++;
+                combo = 0;
+                lives--;
+                correctInRow = 0;  // 错题后重置连续正确计数
+
+                // 记录错题
+                recordWrongQuestion();
+
+                setTimeout(() => {
+                    if (lives <= 0) {
+                        gameOver();
+                    } else {
+                        nextQuestion();
+                    }
+                }, 800);
+            }
+
+            updateUI();
+        }
+
+        // 下一题
+        function nextQuestion() {
+            questionNum++;
+
+            // 检查是否升年级（连续答对40题，且未达到三年级）
+            if (correctInRow >= 40 && getGrade() < 2) {
+                gradeUp();
+            } else if (questionNum >= questionsPerLevel) {
+                levelUp();
+            } else {
+                generateQuestion();
+            }
+            updateUI();
+        }
+
+        // 升级
+        function levelUp() {
+            level++;
+            questionNum = 0;
+            lives = 3;
+
+            const levelUpText = document.getElementById('levelUpText');
+            levelUpText.textContent = `升级！`;
+            levelUpText.style.display = 'block';
+
+            setTimeout(() => {
+                levelUpText.style.display = 'none';
+                generateQuestion();
+            }, 2000);
+
+            saveData();
+        }
+
+        // 升年级（简化版：最多升到三年级）
+        function gradeUp() {
+            const oldGrade = getGrade();
+            if (oldGrade >= 2) {
+                // 已经是三年级了，只显示满分提示
+                const levelUpText = document.getElementById('levelUpText');
+                levelUpText.textContent = '🎉 已达最高年级！';
+                levelUpText.style.display = 'block';
+                setTimeout(() => {
+                    levelUpText.style.display = 'none';
+                }, 2000);
+                return;
+            }
+
+            const newGrade = oldGrade + 1;
+
+            // 级别提升到下一年级的起始位置（每年级10关）
+            level = newGrade * 10 + 1;
+            questionNum = 0;
+            lives = 3;
+            correctInRow = 0;
+
+            const levelUpText = document.getElementById('levelUpText');
+            levelUpText.textContent = `🎉 恭喜！升入${gradeNames[newGrade]}！`;
+            levelUpText.style.display = 'block';
+
+            setTimeout(() => {
+                levelUpText.style.display = 'none';
+                generateQuestion();
+            }, 3000);
+
+            saveData();
+        }
+
+        // 根据等级获取年级（简化版：最多到三年级）
+        function getGradeFromLevel(lvl) {
+            return Math.min(Math.floor((lvl - 1) / 10), 2);
+        }
+
+        // 降级（简化版：一年级第1关不能再降）
+        function downgradeLevel() {
+            if (level > 1) {
+                level--;
+                questionNum = 0;
+                lives = 3;
+                correctInRow = 0;
+                currentGrade = getGrade();
+
+                const levelUpText = document.getElementById('levelUpText');
+                levelUpText.textContent = '已降级';
+                levelUpText.style.display = 'block';
+
+                setTimeout(() => {
+                    levelUpText.style.display = 'none';
+                    generateQuestion();
+                }, 1500);
+
+                saveData();
+            } else if (getGrade() > 0) {
+                // 如果在一年级但不是第1关，降回一年级第1关
+                level = 1;
+                questionNum = 0;
+                lives = 3;
+                correctInRow = 0;
+                currentGrade = 0;
+
+                const levelUpText = document.getElementById('levelUpText');
+                levelUpText.textContent = '已降回一年级';
+                levelUpText.style.display = 'block';
+
+                setTimeout(() => {
+                    levelUpText.style.display = 'none';
+                    generateQuestion();
+                }, 1500);
+
+                saveData();
+            } else {
+                alert('已经是一年级第1关了，不能再降级了！');
+            }
+        }
+
+        // 升级按钮
+        function upgradeLevel() {
+            // 检查是否已达到最高等级（三年级第10关 = 30）
+            if (level >= 30) {
+                alert('已经满级了，不能再升级了！');
+                return;
+            }
+
+            level++;
+            questionNum = 0;
+            lives = 3;
+            correctInRow = 0;
+            currentGrade = getGrade();
+
+            const newGrade = getGrade();
+            const levelUpText = document.getElementById('levelUpText');
+            levelUpText.textContent = newGrade > currentGrade - 1 ? `升入${gradeNames[newGrade]}！` : '已升级';
+            levelUpText.style.display = 'block';
+
+            setTimeout(() => {
+                levelUpText.style.display = 'none';
+                generateQuestion();
+            }, 1500);
+
+            saveData();
+        }
+
+        // 切换年级
+        function changeGrade(gradeIndex) {
+            const newGrade = parseInt(gradeIndex);
+
+            if (confirm(`确定要切换到${gradeNames[newGrade]}吗？\n切换年级将重新开始当前关。`)) {
+                currentGrade = newGrade;
+                level = newGrade * 10 + 1;
+                questionNum = 0;
+                lives = 3;
+                correctInRow = 0;
+
+                // 更新按钮高亮
+                const modeBtns = document.querySelectorAll('.mode-btn');
+                modeBtns.forEach(btn => btn.classList.remove('active'));
+                modeBtns[0].classList.add('active');
+                currentMode = 'add';
+
+                const levelUpText = document.getElementById('levelUpText');
+                levelUpText.textContent = `已切换到${gradeNames[newGrade]}`;
+                levelUpText.style.display = 'block';
+
+                setTimeout(() => {
+                    levelUpText.style.display = 'none';
+                    generateQuestion();
+                }, 1500);
+
+                saveData();
+            } else {
+                // 取消选择，恢复原来的
+                document.getElementById('gradeSelect').value = currentGrade;
+            }
+        }
+
+        // 记录错题
+        function recordWrongQuestion() {
+            const q = currentQuestion;
+            const operatorText = currentMode === 'add' ? '+' : currentMode === 'subtract' ? '-' : currentMode === 'multiply' ? '×' : '÷';
+            const key = `${gradeNames[getGrade()]}${currentMode}_${q.a}${operatorText}${q.b}`;
+
+            if (wrongBook[key]) {
+                wrongBook[key].count++;
+            } else {
+                wrongBook[key] = {
+                    a: q.a,
+                    b: q.b,
+                    answer: q.answer,
+                    mode: currentMode,
+                    grade: getGrade(),
+                    gradeName: gradeNames[getGrade()],
+                    operator: operatorText,
+                    count: 1
+                };
+            }
+
+            saveData();
+        }
+
+        // 显示错题本
+        function showWrongBook() {
+            const content = document.getElementById('wrongBookContent');
+            let html = '';
+
+            // 按年级分组显示
+            const gradeGroups = {};
+            for (const key in wrongBook) {
+                const item = wrongBook[key];
+                if (!gradeGroups[item.grade]) {
+                    gradeGroups[item.grade] = [];
+                }
+                gradeGroups[item.grade].push(item);
+            }
+
+            // 按年级顺序显示
+            for (let i = 0; i < 3; i++) {
+                if (gradeGroups[i] && gradeGroups[i].length > 0) {
+                    html += `<div class="wrong-section">`;
+                    html += `<div class="wrong-section-title">${gradeNames[i]}</div>`;
+
+                    gradeGroups[i].forEach(item => {
+                        html += `
+                            <div class="wrong-item">
+                                <span class="question">${item.a} ${item.operator} ${item.b} = ?</span>
+                                <span class="count">错 ${item.count} 次</span>
+                            </div>`;
+                    });
+
+                    html += `</div>`;
+                }
+            }
+
+            if (html === '') {
+                html = '<div class="empty-note">太棒了！暂时没有错题记录 ✨</div>';
+            }
+
+            content.innerHTML = html;
+            document.getElementById('wrongBookModal').classList.add('show');
+        }
+
+        // 关闭弹窗
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+
+        // 点击遮罩关闭弹窗
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.modal-overlay').forEach(overlay => {
+                overlay.addEventListener('click', (e) => {
+                    if (e.target === overlay) {
+                        overlay.classList.remove('show');
+                    }
+                });
+            });
+        });
+
+        // 游戏结束
+        function gameOver() {
+            alert(`游戏结束！\n\n最终分数: ${score}\n正确: ${correct}\n错误: ${wrong}\n最高连击: ${maxCombo}\n\n重新开始`);
+            resetGame();
+        }
+
+        // 重置游戏
+        function resetGame() {
+            level = 1;
+            score = 0;
+            lives = 3;
+            questionNum = 0;
+            correct = 0;
+            wrong = 0;
+            combo = 0;
+            maxCombo = 0;
+            correctInRow = 0;
+            generateQuestion();
+            updateUI();
+        }
+
+        // 显示连击
+        function showCombo(combo) {
+            playSound('combo'); // 播放连击音效
+            const comboDisplay = document.getElementById('comboDisplay');
+            comboDisplay.textContent = `连击 x${combo}！`;
+            comboDisplay.style.animation = 'none';
+            setTimeout(() => {
+                comboDisplay.style.animation = 'comboPopup 0.6s ease forwards';
+            }, 10);
+        }
+
+        // 更新UI
+        function updateUI() {
+            document.getElementById('level').textContent = level;
+            document.getElementById('score').textContent = score;
+            document.getElementById('gradeBadge').textContent = gradeNames[getGrade()];
+            document.getElementById('gradeSelect').value = getGrade();
+            document.getElementById('correct').textContent = correct;
+            document.getElementById('wrong').textContent = wrong;
+            document.getElementById('combo').textContent = combo;
+
+            const hearts = document.querySelectorAll('.heart');
+            hearts.forEach((heart, index) => {
+                if (index < lives) {
+                    heart.classList.remove('lost');
+                } else {
+                    heart.classList.add('lost');
+                }
+            });
+
+            const progress = ((questionNum + 1) / questionsPerLevel) * 100;
+            document.getElementById('progress').style.width = `${progress}%`;
+            document.getElementById('progress').textContent = `${questionNum + 1} / ${questionsPerLevel}`;
+        }
+
+        // 播放音效
+        function playSound(type) {
+            // 使用 Web Audio API 生成简单的音效
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                if (type === 'correct') {
+                    // 正确：清脆的提示音
+                    oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                    oscillator.frequency.exponentialRampToValueAtTime(1200, audioContext.currentTime + 0.1);
+                    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.2);
+                } else if (type === 'wrong') {
+                    // 错误：低沉的提示音
+                    oscillator.frequency.setValueAtTime(300, audioContext.currentTime);
+                    oscillator.frequency.exponentialRampToValueAtTime(150, audioContext.currentTime + 0.2);
+                    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.3);
+                } else if (type === 'combo') {
+                    // 连击：激励的音效
+                    oscillator.frequency.setValueAtTime(600, audioContext.currentTime);
+                    oscillator.frequency.exponentialRampToValueAtTime(1000, audioContext.currentTime + 0.1);
+                    oscillator.frequency.exponentialRampToValueAtTime(800, audioContext.currentTime + 0.2);
+                    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.3);
+                }
+            } catch (e) {
+                // 音频播放失败，静默处理
+                console.log('音效播放失败:', e);
+            }
+        }
+
+        // 保存数据
+        function saveData() {
+            const data = {
+                score, level, maxCombo, wrongBook
+            };
+            localStorage.setItem('mathGameData', JSON.stringify(data));
+        }
+
+        // 加载数据
+        function loadData() {
+            const saved = localStorage.getItem('mathGameData');
+            if (saved) {
+                const data = JSON.parse(saved);
+                score = data.score || 0;
+                level = data.level || 1;
+                maxCombo = data.maxCombo || 0;
+                wrongBook = data.wrongBook || {};
+                currentGrade = getGrade();
+                correctInRow = 0;  // 重新开始时重置连续正确计数
+            }
+        }
+
+        // 初始化
+        loadData();
+        generateQuestion();
+        updateUI();
+    </script>
+</body>
+</html>
